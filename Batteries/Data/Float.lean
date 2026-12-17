@@ -3,7 +3,6 @@ module
 public import Batteries.Data.Float.Basic
 public import Batteries.Data.Float.Bits
 public import Batteries.Data.Float.Convert
-public import Batteries.Data.Float.Elementary
 public import Batteries.Data.Float.ErrorFree
 public import Batteries.Data.Float.Lemmas
 public import Batteries.Data.Float.Lemmas.Arithmetic

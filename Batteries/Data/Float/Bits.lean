@@ -8,13 +8,13 @@ module
 /-!
 # Bit-level utilities for `Float` and `Float32`
 
-Classification, sign manipulation and neighbor functions from IEEE 754-2019 §5.3.1, §5.5.1 and
-§5.7.2, together with unit in the last place and distance in units in the last place.
+Classification and neighbor functions from IEEE 754-2019 §5.3.1 and §5.7.2, together with unit
+in the last place and distance in units in the last place. The sign functions `signBit` and
+`copySign` (§5.5.1) are in core.
 
 All functions are defined in terms of `toBits` and `ofBits` and check for `NaN` first. The logical
 model of Lean's floats has a single canonical `NaN`, while compiled code may see any `NaN` bit
-pattern, so this keeps the compiled behavior in line with the model. As a consequence, `NaN` has
-no sign here: `signBit nan = false`, and `copySign x nan` is `x` with a positive sign.
+pattern, so this keeps the compiled behavior in line with the model.
 -/
 
 /-- The class of a floating-point number, following IEEE 754-2019 §5.7.2. -/
@@ -56,23 +56,6 @@ namespace Float
 
 /-- Whether `x` is a subnormal number. -/
 @[expose] public def isSubnormal (x : Float) : Bool := x.classify == .subnormal
-
-/--
-Whether the sign bit of `x` is set, as in IEEE 754-2019 §5.7.2 `isSignMinus`.
-
-This is `true` for `-0` and `false` for `NaN`, since Lean's floats have a single `NaN` value.
--/
-@[expose] public def signBit (x : Float) : Bool :=
-  !x.isNaN && x.toBits &&& signMask != 0
-
-/--
-The value `x` with the sign of `y`, as in IEEE 754-2019 §5.5.1.
-
-`NaN` inputs follow `signBit`: `copySign nan y = nan` and `copySign x nan` has a positive sign.
--/
-@[expose] public def copySign (x y : Float) : Float :=
-  if x.isNaN then x else
-    ofBits (x.toBits &&& ~~~signMask ||| if y.signBit then signMask else 0)
 
 /--
 The least floating-point number that compares greater than `x`, as in IEEE 754-2019 §5.3.1.
@@ -196,13 +179,6 @@ public def isNormal (x : Float32) : Bool := x.classify == .normal
 
 @[inherit_doc Float.isSubnormal, expose]
 public def isSubnormal (x : Float32) : Bool := x.classify == .subnormal
-
-@[inherit_doc Float.signBit, expose] public def signBit (x : Float32) : Bool :=
-  !x.isNaN && x.toBits &&& signMask != 0
-
-@[inherit_doc Float.copySign, expose] public def copySign (x y : Float32) : Float32 :=
-  if x.isNaN then x else
-    ofBits (x.toBits &&& ~~~signMask ||| if y.signBit then signMask else 0)
 
 @[inherit_doc Float.nextUp, expose] public def nextUp (x : Float32) : Float32 :=
   if x.isNaN then x else
